@@ -1,0 +1,11 @@
+.env
+.venv/
+__pycache__/
+.pytest_cache/
+*.py[cod]
+*.egg-info/
+engines/*/data/
+engines/*/temp/
+engines/*/llm_costing/usage.csv*
+*.log
+gui_sessions/

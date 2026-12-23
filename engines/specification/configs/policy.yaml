@@ -1,0 +1,252 @@
+# Entity type -> default action (remove/pseudonymize/generalize/keep/flag)
+entity_types:
+  # Identity of parties
+  owner_client_name:
+    action: pseudonymize
+    description: "Owner or client organization name"
+  architect_firm_name:
+    action: pseudonymize
+    description: "Architectural firm name"
+  engineer_firm_name:
+    action: pseudonymize
+    description: "Engineering firm name"
+  consultant_firm_name:
+    action: pseudonymize
+    description: "Consultant firm name"
+  cm_gc_firm_name:
+    action: pseudonymize
+    description: "Construction manager or general contractor name"
+  commissioning_agent_name:
+    action: pseudonymize
+    description: "Commissioning agent name"
+  project_manager_name:
+    action: remove
+    description: "Individual project manager name"
+  architect_of_record_name:
+    action: remove
+    description: "Individual architect of record name"
+  spec_writer_name:
+    action: remove
+    description: "Individual specification writer name"
+  reviewer_name:
+    action: remove
+    description: "Individual reviewer name"
+
+  # Contact details
+  email_address:
+    action: remove
+    description: "Email addresses"
+  phone_number:
+    action: remove
+    description: "Phone and fax numbers"
+  fax_number:
+    action: remove
+    description: "Fax numbers"
+  website_url:
+    action: remove
+    description: "URLs identifying firm or project"
+  mailing_address:
+    action: remove
+    description: "Mailing addresses"
+
+  # Project identifiers
+  project_name:
+    action: pseudonymize
+    description: "Project name"
+    llm_description: "Name or code name of the project or design program the document was written for"
+  project_number:
+    action: pseudonymize
+    description: "Project number"
+  contract_number:
+    action: pseudonymize
+    description: "Contract/bid/RFP numbers"
+  building_name:
+    action: generalize
+    description: "Building or campus names"
+  site_address:
+    action: generalize
+    description: "Full site address"
+  legal_description:
+    action: generalize
+    description: "Legal description"
+  parcel_lot_number:
+    action: generalize
+    description: "Parcel/lot numbers"
+  permit_number:
+    action: remove
+    description: "Permit numbers"
+  professional_seal:
+    action: remove
+    description: "Professional seals and license numbers"
+  registrant_name:
+    action: remove
+    description: "Registrant name"
+  pe_ra_stamp:
+    action: remove
+    description: "PE/RA license stamps"
+
+  # Commercial and contractual content
+  pricing_information:
+    action: remove
+    description: "Pricing, allowances, unit prices"
+  alternates_with_values:
+    action: remove
+    description: "Alternates with dollar values"
+  bonding_insurance_amounts:
+    action: remove
+    description: "Bonding and insurance amounts"
+  liquidated_damages:
+    action: remove
+    description: "Liquidated damages"
+  named_subcontractor:
+    action: pseudonymize
+    description: "Named trade subcontractor organizations; distinguish suppliers and manufacturers"
+  named_supplier:
+    action: pseudonymize
+    description: "Named suppliers"
+    llm_description: "Actual company, manufacturer, vendor, supplier, or company brand name; use basis_of_design for its separately named branded product or product line"
+  owner_specific_terms:
+    action: flag
+    description: "Owner-specific procurement terms"
+
+  # Security-sensitive content
+  access_control_details:
+    action: flag
+    description: "Access control, card reader details"
+  cctv_details:
+    action: flag
+    description: "CCTV details"
+  intrusion_detection_details:
+    action: flag
+    description: "Intrusion detection details"
+  secure_rooms:
+    action: flag
+    description: "Secure rooms, vaults, server rooms, labs"
+  safe_rooms:
+    action: flag
+    description: "Safe rooms or detention-grade hardware"
+  division_28_content:
+    action: flag
+    description: "Anything in Division 28 (Electronic Safety and Security)"
+  security_hardware:
+    action: flag
+    description: "Security parts of Division 08 (hardware) for sensitive facilities"
+
+  # Hidden leakage
+  headers_footers:
+    action: keep
+    description: "Inspect headers and footers; retain generic section numbers, titles, and page numbers"
+  header_footer_project_identifiers:
+    action: remove
+    description: "Project or document identifiers embedded in headers and footers"
+  header_footer_revision_info:
+    action: remove
+    description: "Revision, issue, or dated document-control information in headers and footers"
+  header_footer_person_names:
+    action: remove
+    description: "Person names embedded in headers and footers"
+  watermarks:
+    action: remove
+    description: "Watermarks"
+  pdf_metadata:
+    action: remove
+    description: "All PDF metadata and document-management properties"
+  pdf_author:
+    action: remove
+    description: "PDF author metadata"
+  pdf_company:
+    action: remove
+    description: "PDF company metadata"
+  pdf_manager:
+    action: remove
+    description: "PDF manager metadata"
+  pdf_custom_properties:
+    action: remove
+    description: "Office or PDF custom properties"
+  pdf_sharepoint_metadata:
+    action: remove
+    description: "SharePoint and document-management metadata"
+  pdf_xmp_metadata:
+    action: remove
+    description: "XMP metadata packets"
+  pdf_content_type_ids:
+    action: remove
+    description: "Content type identifiers and opaque document-management IDs"
+  bookmarks:
+    action: remove
+    description: "Bookmarks"
+  comments_annotations:
+    action: remove
+    description: "Comments and annotations"
+  embedded_file_paths:
+    action: remove
+    description: "Embedded file paths"
+  revision_issue_blocks:
+    action: remove
+    description: "Revision/issue blocks"
+
+  # Safe to keep (technical content)
+  masterformat_structure:
+    action: keep
+    description: "Division and section numbers and titles, Part 1/2/3 layout"
+  materials_products:
+    action: keep
+    description: "Materials, products, and performance requirements"
+  astm_ansi_references:
+    action: keep
+    description: "ASTM/ANSI/UL/FM/ASHRAE references"
+  execution_requirements:
+    action: keep
+    description: "Installation, sequencing, testing, quality assurance"
+  generic_submittals:
+    action: keep
+    description: "Generic submittal types without names"
+  code_standards:
+    action: keep
+    description: "IBC, NFPA, ADA and generic jurisdiction references"
+  definitions_abbreviations:
+    action: keep
+    description: "Definitions, abbreviations"
+  role_references:
+    action: keep
+    description: "Generic references to 'the Architect', 'the Contractor', 'the Owner'"
+  generic_manufacturers:
+    action: keep
+    description: "Unnamed, generic manufacturer references such as 'manufacturer' or 'the manufacturer's standard'"
+
+  # Gray areas for human review
+  basis_of_design:
+    action: flag
+    description: "Specific branded product or product-line identity, not its manufacturer or a generic basis-of-design heading"
+    llm_description: "A separately named branded product or product line, including a named basis-of-design product; classify its company/manufacturer as named_supplier and preserve generic technical materials and Part # identifiers"
+  client_specific_standards:
+    action: flag
+    description: "'Per University Design Standards' type references"
+    llm_description: "A standard or requirement that identifies a particular client"
+  site_specifics_technical:
+    action: flag
+    description: "Site specifics inside technical text (e.g., 'Coastal site in Galveston')"
+  role_name_combos:
+    action: pseudonymize
+    description: "'Architect (Jane Doe)' needs pseudonym, not removal of role"
+    llm_description: "A person's name paired with a professional role"
+  security_adjacent:
+    action: flag
+    description: "Whether it matters depends on facility type"
+  person_product_names:
+    action: flag
+    description: "Person names that match product names (false positive risk)"
+  dollar_amounts:
+    action: flag
+    description: "Deal-specific monetary values; retain standard rates and ordinary technical percentages"
+    llm_description: "Keep ordinary technical percentages, tolerances, material composition, completion rates, and standard retainage. A percentage is sensitive only when its context reveals confidential commercial terms, ownership, or other protected information."
+  dates_identifying:
+    action: flag
+    description: "Dates that identify a project issue, owner milestone, or document history"
+    llm_description: "A date or dated issue statement that could identify project timing or document provenance"
+  revision_dates:
+    action: remove
+    description: "Issue dates, revision dates, and reissue dates"
+  template_versions:
+    action: flag
+    description: "Specification template or release version numbers"

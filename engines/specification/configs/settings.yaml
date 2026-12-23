@@ -1,0 +1,169 @@
+# Configuration settings for the redaction system
+
+# Model settings
+llm:
+  provider: "azure_openai"
+  deployment_name: "gpt-6-luna"
+  api_version: "2024-12-01-preview"
+  azure_endpoint: "https://oai-dd-aiml-oes-docclassifier.openai.azure.com/"
+  # Never put the actual key here. Set the named environment variable instead.
+  api_key_env: "AZURE_OPENAI_API_KEY"
+  temperature: 1.0
+  max_tokens: 4000
+  timeout: 60
+  # Configure these from the Azure rate applicable to the deployment and region.
+  # Values are currency units per 1 million tokens. Null rates leave cost blank.
+  pricing:
+    currency: "USD"
+    input_per_1m_tokens: 0.10
+    output_per_1m_tokens: 0.50
+    cached_input_per_1m_tokens: 0.01
+
+# Detection thresholds
+detection:
+  rule_first_enabled: true
+  semantic_identity_enabled: true
+  semantic_identity_max_chars: 24000
+  ocr_identity_images: true
+  visual_identity_enabled: false
+  candidate_auto_threshold: 0.85
+  candidate_drop_threshold: 0.25
+  candidate_min_support: 2
+  learned_lexicon_scope: null               # Optional override: document, project, or global
+  learned_lexicon_project_id: null          # Required when learned_lexicon_scope is project
+  confidence_threshold_auto_apply: 0.9      # Above this: auto-apply LLM recommendation
+  confidence_threshold_quick_confirm: 0.7   # Below this, above auto: needs human confirmation
+  confidence_threshold_review: 0.0          # Below this: definitely needs review
+  rule_confidence: 0.95                     # Confidence assigned to deterministic rule matches
+  auto_accept_keep_entity_types:
+    - masterformat_structure
+    - materials_products
+    - astm_ansi_references
+    - execution_requirements
+    - generic_submittals
+    - code_standards
+    - definitions_abbreviations
+    - role_references
+    - generic_manufacturers
+    - headers_footers
+  always_review_entity_types:
+    - basis_of_design
+    - client_specific_standards
+    - site_specifics_technical
+    - security_adjacent
+    - person_product_names
+    - dollar_amounts
+    - dates_identifying
+    - template_versions
+  auto_apply_entity_types:
+    - email_address
+    - phone_number
+    - fax_number
+    - website_url
+
+# Supplier redaction and verification scope: all named suppliers/products or
+# only entities explicitly classified as basis of design.
+redaction_scope:
+  named_suppliers: all_named
+  named_supplier_allowlist: []
+
+# Clustering settings
+clustering:
+  similarity_threshold: 0.85                # For merging variant spellings/names
+  max_variants_per_cluster: 10              # Prevent overly large clusters
+  context_snippet_length: 100               # Characters to show around entity in review
+
+# Pseudonymization
+pseudonymization:
+  namespace_prefix: "Entity"                # e.g., EntityA, EntityB, etc.
+  labels:
+    owner_client_name: "ORG"
+    architect_firm_name: "ORG"
+    engineer_firm_name: "ORG"
+    consultant_firm_name: "ORG"
+    cm_gc_firm_name: "ORG"
+    commissioning_agent_name: "ORG"
+    named_subcontractor: "ORG"
+    named_supplier: "ORG"
+    project_name: "PROJ"
+    project_number: "PROJ"
+    building_name: "PROJ"
+    header_footer_project_identifiers: "PROJ"
+    contract_number: "CONTRACT"
+    project_manager_name: "PERSON"
+    architect_of_record_name: "PERSON"
+    spec_writer_name: "PERSON"
+    reviewer_name: "PERSON"
+    registrant_name: "PERSON"
+    header_footer_person_names: "PERSON"
+    role_name_combos: "PERSON"
+    basis_of_design: "PRODUCT"
+    person_product_names: "PRODUCT"
+  separate_mapping_file: true               # Keep mapping separate from output
+  consistency_scope: "project"              # Options: document, project, global
+
+# Review settings
+review:
+  items_per_page: 20                        # Pagination for review queue
+  show_context_snippets: true               # Show text around entities
+  enable_apply_to_all: true                 # Allow bulk actions
+  enable_apply_to_similar_context: true     # Apply to same zone types (headers, etc.)
+  auto_sort_by_uncertainty: true            # Hardest items first
+
+# Apply/Redaction settings
+apply:
+  true_redaction: true                      # Use PyMuPDF's actual redaction (not just overlay)
+  redact_metadata: true                     # Scrub PDF metadata
+  redact_annotations: true                  # Remove annotations/comments
+  redact_bookmarks: true                    # Remove bookmarks/outline
+  redact_embedded_files: true               # Remove embedded file attachments
+  verify_after_redaction: true              # Run verification pass
+
+# Paths
+paths:
+  input_dir: "./data/input"
+  intermediate_dir: "./data/intermediate"
+  output_dir: "./data/output"
+  reports_dir: "./data/reports"
+  sessions_dir: "./data/sessions"
+  llm_costing_csv: "./llm_costing/usage.csv"
+  learned_lexicon: "./data/intermediate/learned_lexicon.jsonl"
+  gold_dir: "./eval/gold"
+  temp_dir: "./temp"
+
+# Logging
+logging:
+  level: "INFO"
+  format: "%(asctime)s - %(name)s - %(levelname)s - %(message)s"
+  file: "./spec_redaction.log"
+
+# Performance
+performance:
+  max_workers: 4                            # Parallel processing
+  batch_size: 10                            # Documents per batch
+  cache_llm_responses: true                 # Cache LLM responses for repeated entities
+  max_cache_size: 1000                      # Maximum cached LLM responses
+
+# Safety
+safety:
+  max_text_length_per_call: 6500            # Characters sent to LLM per call
+  enable_content_filter: true               # Basic content safety filtering
+  require_human_override_for: []            # Entity types that always need human review
+  autonomous_repair_max_attempts: 2
+  autonomous_actions:
+    basis_of_design: pseudonymize
+    dates_identifying: remove
+    template_versions: remove
+    client_specific_standards: remove
+    site_specifics_technical: generalize
+    security_adjacent: remove
+    person_product_names: remove
+    dollar_amounts: remove
+    owner_specific_terms: remove
+    access_control_details: remove
+    cctv_details: remove
+    intrusion_detection_details: remove
+    secure_rooms: remove
+    safe_rooms: remove
+    division_28_content: remove
+    security_hardware: remove

@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Redaction Studio</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <div class="shell">
+    <aside class="sidebar">
+      <a class="brand" href="./" aria-label="Redaction Studio home">
+        <span class="brand-mark">R<span>.</span></span>
+        <span>REDACTION<br><small>STUDIO</small></span>
+      </a>
+      <div class="sidebar-label">WORKSPACE</div>
+      <div class="nav-active"><span class="nav-icon">▦</span> Document review <span class="nav-dot"></span></div>
+      <div class="sidebar-bottom">
+        <div class="privacy-icon">◈</div>
+        <strong>Built for careful review.</strong>
+        <p>Inspect every page before sharing. Automated detection is not a guarantee of anonymity.</p>
+        <span class="local-status"><i></i> LOCAL WORKSPACE</span>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div class="breadcrumbs">WORKSPACE <span>/</span> DOCUMENT REVIEW</div>
+        <div class="topbar-right"><span class="top-status"><i></i> LOCAL SESSION</span><span class="avatar">R</span></div>
+      </header>
+
+      <section id="setup" class="setup page-content">
+        <div class="eyebrow"><span class="eyebrow-line"></span> YOUR REDACTION WORKSPACE</div>
+        <div class="intro">
+          <div>
+            <h1>Review with<br><em>confidence.</em></h1>
+            <p>Protect sensitive details without losing sight of the bigger picture.</p>
+          </div>
+          <div class="intro-stamp"><span>SECURE<br>BY DESIGN</span><b>✳</b></div>
+        </div>
+        <div class="setup-grid">
+          <div class="card upload-card">
+            <div class="card-heading"><div><span class="step-number">01</span><h2>Add your document</h2></div><span class="card-tag">PDF ONLY</span></div>
+            <label id="drop-zone" class="drop-zone" for="file-input">
+              <span class="upload-icon">↑</span>
+              <strong>Drop your PDF here</strong>
+              <span>or <u>browse files</u> from your computer</span>
+              <small>PDF documents up to 100 MB</small>
+              <input id="file-input" type="file" accept=".pdf,application/pdf">
+            </label>
+            <div id="file-info" class="file-info hidden"><span class="pdf-icon">PDF</span><span class="file-details"><strong id="file-name"></strong><small id="file-size"></small></span><button id="remove-file" class="icon-button" title="Remove file" aria-label="Remove file">×</button></div>
+            <div class="upload-note"><span>◈</span> Files stay in this local workspace. Specification analysis may send text to Azure as described below.</div>
+          </div>
+
+          <div class="card settings-card">
+            <div class="card-heading"><div><span class="step-number">02</span><h2>Choose a workflow</h2></div></div>
+            <div class="workflow-options">
+              <label class="workflow selected"><input type="radio" name="kind" value="drawing" checked><span class="workflow-icon">⌗</span><span><strong>Drawings</strong><small>Plans, sheets &amp; title blocks</small></span><i></i></label>
+              <label class="workflow"><input type="radio" name="kind" value="specification"><span class="workflow-icon document-icon">▤</span><span><strong>Specifications</strong><small>Text documents &amp; reports</small></span><i></i></label>
+            </div>
+            <div id="spec-options" class="spec-options hidden">
+              <label><input id="azure-consent" type="checkbox"> I understand that specification text may be sent to the configured Azure OpenAI service.</label>
+              <label><input id="visual-llm" type="checkbox"> Also enable visual review (sends page images to Azure).</label>
+            </div>
+            <div class="settings-footer"><div><span class="mini-label">PROCESSING MODE</span><strong>Autonomous <span>✦</span></strong></div><button id="start" class="primary-button" disabled>Start redaction <span>↗</span></button></div>
+          </div>
+        </div>
+        <div class="steps-row">
+          <div><span>01</span><strong>Upload</strong><small>Select your document</small></div>
+          <div class="step-line"></div>
+          <div><span>02</span><strong>Process</strong><small>Find sensitive details</small></div>
+          <div class="step-line"></div>
+          <div><span>03</span><strong>Review</strong><small>Compare and refine</small></div>
+          <div class="step-line"></div>
+          <div><span>04</span><strong>Export</strong><small>Download your PDF</small></div>
+        </div>
+        <footer><span>REDACTION STUDIO</span><span>MADE FOR THOUGHTFUL WORK.</span></footer>
+      </section>
+
+      <section id="processing" class="processing page-content hidden">
+        <div class="process-card card">
+          <div id="process-spinner" class="spinner"></div>
+          <div class="eyebrow">DOCUMENT PROCESSING</div>
+          <h1 id="process-title">Working on it<span class="accent">.</span></h1>
+          <p id="process-message">Your document is being processed. This can take a few minutes.</p>
+          <div class="process-progress"><span></span></div>
+          <div class="process-file"><span class="pdf-icon">PDF</span><strong id="processing-name"></strong></div>
+          <button id="show-log" class="text-button">Show processing log ↓</button>
+          <pre id="process-log" class="log hidden"></pre>
+          <button id="back-setup" class="secondary-button hidden">← Start over</button>
+        </div>
+      </section>
+
+      <section id="review" class="review page-content hidden">
+        <div class="review-header">
+          <div><div class="eyebrow"><span class="eyebrow-line"></span> REVIEW WORKSPACE</div><h1>Compare &amp; refine<span class="accent">.</span></h1><p id="review-name"></p></div>
+          <div class="review-actions"><button id="new-document" class="secondary-button">← New document</button><button id="download" class="primary-button">Download PDF <span>↓</span></button></div>
+        </div>
+        <div class="review-notice"><span>✦</span><div><strong>Review is essential.</strong> Search only finds selectable PDF text. For images or scanned text, draw a box over the area. Inspect every page before sharing.</div></div>
+        <div id="manual-notice" class="review-notice warning hidden"><span>!</span><div>Manual edits have not been through the original engine's full verification. Review the final PDF and its technical content before sharing.</div></div>
+        <div class="review-layout">
+          <div class="viewer-column">
+            <div class="viewer-toolbar"><div><span class="live-dot"></span><strong>Side-by-side comparison</strong><small> Draw on the redacted page to mark an area</small></div><div class="page-nav"><label for="zoom">ZOOM</label><select id="zoom" aria-label="Page zoom"><option value="100">Fit</option><option value="150">150%</option><option value="200">200%</option><option value="300">300%</option><option value="400">400%</option></select><button id="prev" class="nav-button" aria-label="Previous page">‹</button><span>PAGE <input id="page-input" type="number" min="1" value="1" aria-label="Page number"> <span id="page-total"></span></span><button id="next" class="nav-button" aria-label="Next page">›</button></div></div>
+            <div class="comparison">
+              <div class="viewer"><div class="viewer-label"><span><i class="original-dot"></i> ORIGINAL</span><small>REFERENCE</small></div><div class="paper-area"><img id="original-image" alt="Original PDF page"></div></div>
+              <div class="viewer"><div class="viewer-label"><span><i class="redacted-dot"></i> REDACTED</span><small>DRAW TO MARK</small></div><div class="paper-area"><div id="drawing-surface" class="drawing-surface"><img id="redacted-image" alt="Redacted PDF page"><div id="overlay" class="overlay" aria-label="Draw redaction boxes on the redacted page"></div></div></div></div>
+            </div>
+            <div class="viewer-bottom"><span>◉ &nbsp; Preview images are for review; the exported PDF contains the actual redactions.</span><span id="revision-label">ENGINE OUTPUT</span></div>
+          </div>
+          <aside class="tools-column">
+            <div class="tools-heading"><div><span class="mini-label">REFINE YOUR DOCUMENT</span><h2>Review tools</h2></div><span>✳</span></div>
+            <div class="tool-section"><div class="tool-title"><span class="tool-icon">⌕</span><div><strong>Find text</strong><small>Search the redacted PDF</small></div></div><label class="field-label" for="search-term">WORD OR PHRASE</label><div class="search-field"><input id="search-term" placeholder="e.g. project name" maxlength="200"><button id="search-button" aria-label="Search">↗</button></div><div class="scope-row"><label><input type="radio" name="scope" value="page" checked> This page</label><label><input type="radio" name="scope" value="all"> All pages</label></div><p id="search-status" class="helper">Search results will be highlighted on the page.</p><button id="redact-matches" class="outline-button" disabled>Redact matching text</button></div>
+            <div class="tool-section"><div class="tool-title"><span class="tool-icon">▱</span><div><strong>Manual redaction</strong><small>Draw directly on the redacted page</small></div></div><div class="box-count"><span>MARKED ON THIS PAGE</span><strong id="box-count">00</strong></div><div class="button-row"><button id="clear-boxes" class="secondary-button" disabled>Clear</button><button id="apply-boxes" class="dark-button" disabled>Apply boxes ↗</button></div><p class="helper">Boxes remove underlying text, image pixels and touched vector art. Nearby drawing lines may also be removed.</p></div>
+            <div class="tools-footer"><span>◈</span><p><strong>Take a final look.</strong><br>Review original and redacted pages together before exporting.</p></div>
+          </aside>
+        </div>
+      </section>
+      <div id="toast" class="toast hidden" role="status"></div>
+    </main>
+  </div>
+</body>
+</html>
