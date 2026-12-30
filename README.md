@@ -48,6 +48,40 @@ than relying solely on visual overlays.
 - **Release safeguards:** verification and quarantine paths help prevent
   failed automated outputs from being treated as released documents.
 
+## Engineering highlights
+
+The repository is more than a wrapper around a PDF black-box tool. The
+workspace coordinates two separate engines and adds safeguards around their
+inputs, outputs, and review process.
+
+- **Actual PDF redaction:** the workflows use PDF redaction operations rather
+  than relying only on black rectangles drawn over text. This is intended to
+  remove selected underlying content, but it does not prove that every
+  sensitive item in the document was detected.
+- **Separate domain pipelines:** specification documents and technical
+  drawings have different detection and preservation requirements, so they
+  are routed to separate engines with separate virtual environments.
+- **Source-bound drawing review:** drawing candidate reports include a
+  SHA-256 record of the scanned source. The wrapper checks that the source
+  has not changed before applying reviewed decisions.
+- **Quarantine before release:** drawing output is staged in quarantine,
+  checked by the drawing engine, and subjected to an additional native-text
+  preservation check before publication. Existing output files are not
+  overwritten.
+- **Human review where supported:** the specification engine has a persistent
+  Streamlit review workflow. The shared GUI's specification path is
+  autonomous; do not confuse the two interfaces.
+- **Local GUI safeguards:** the browser workspace binds to localhost and
+  uses a session-specific capability token for its local API requests. This
+  is not user authentication or a multi-user security boundary.
+- **Manual correction:** reviewers can redact selectable text or draw boxes
+  over page regions after processing. These edits are real PDF redactions,
+  but the full engine verification is not rerun after manual edits.
+
+These safeguards reduce specific failure modes; they do not establish
+complete anonymization, regulatory compliance, or suitability for release
+without document-by-document inspection.
+
 ## How the workflows differ
 
 | Capability | Specifications | Drawings |
